@@ -75,4 +75,41 @@ def draw_game_over(screen, font):
         "GAME OVER",
         "Press R to try again"
     )
+
+def draw_pause_menu(screen, title_font, text_font):
+    """Отображает меню паузы."""
+    width, height = screen.get_size()
+
+    # Затемнение игрового экрана
+    overlay = pygame.Surface((width, height), pygame.SRCALPHA)
+    overlay.fill((0, 0, 0, 190))
+    screen.blit(overlay, (0, 0))
+
+    # Заголовок
+    title = title_font.render("PAUSED", True, GOLD)
+
+    # Подсказки управления
+    resume = text_font.render("ENTER - Continue", True, WHITE)
+    menu = text_font.render("M - Main Menu", True, WHITE)
+    quit_text = text_font.render("ESC - Quit", True, WHITE)
+
+    screen.blit(
+        title,
+        title.get_rect(center=(width // 2, height // 2 - 90))
+    )
+
+    screen.blit(
+        resume,
+        resume.get_rect(center=(width // 2, height // 2 - 10))
+    )
+
+    screen.blit(
+        menu,
+        menu.get_rect(center=(width // 2, height // 2 + 35))
+    )
+
+    screen.blit(
+        quit_text,
+        quit_text.get_rect(center=(width // 2, height // 2 + 80))
+    )
   

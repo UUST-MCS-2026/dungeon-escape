@@ -4,7 +4,7 @@ import sys
 
 from player import Player
 from levels import LEVELS, create_level_by_number
-from ui import draw_hud, draw_message, draw_menu, draw_game_over
+from ui import draw_hud, draw_message, draw_menu, draw_game_over, draw_pause_menu
 
 
 # Инициализация игры
@@ -33,10 +33,12 @@ small_font = pygame.font.SysFont("arial", 22)
 # Состояния игры
 MENU = "menu"
 PLAYING = "playing"
+PAUSED = "paused"
 WON = "won"
 GAME_OVER = "game_over"
 
 game_state = MENU
+
 
 # Текущий уровень
 level_number = 1
@@ -109,9 +111,23 @@ while running:
                 elif event.key == pygame.K_ESCAPE:
                     running = False
 
-            # Выход из игры
-            elif event.key == pygame.K_ESCAPE:
-                running = False
+            # Игровой процесс
+            elif game_state == PLAYING:
+
+                if event.key == pygame.K_ESCAPE:
+                    game_state = PAUSED
+
+            # Меню паузы
+            elif game_state == PAUSED:
+
+                if event.key == pygame.K_RETURN:
+                    game_state = PLAYING
+
+                elif event.key == pygame.K_m:
+                    game_state = MENU
+
+                elif event.key == pygame.K_ESCAPE:
+                    running = False
 
             # Перезапуск после победы или поражения
             elif game_state in (WON, GAME_OVER):
@@ -156,7 +172,7 @@ while running:
 
         draw_menu(screen, title_font, small_font)
 
-    elif game_state in (PLAYING, WON, GAME_OVER):
+    elif game_state in (PLAYING, PAUSED, WON, GAME_OVER):
 
         # Стены
         for wall in walls:
@@ -200,7 +216,12 @@ while running:
 
             draw_game_over(screen, font)
 
-    # Обновление экрана — обязательно внутри игрового цикла
+        # Меню паузы
+        elif game_state == PAUSED:
+
+            draw_pause_menu(screen, title_font, small_font)
+
+    # Обновление экрана
     pygame.display.flip()
 
 
