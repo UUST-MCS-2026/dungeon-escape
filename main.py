@@ -1,9 +1,10 @@
-
+import os
 import pygame
 import sys
 
 from player import Player
 from levels import LEVELS, create_level_by_number
+from level import TILE_SIZE
 from ui import draw_hud, draw_message, draw_menu, draw_game_over, draw_pause_menu
 
 
@@ -15,7 +16,6 @@ HEIGHT = 600
 FPS = 60
 
 BLACK = (20, 20, 25)
-GRAY = (75, 75, 85)
 GREEN = (50, 200, 100)
 GOLD = (255, 200, 50)
 WHITE = (240, 240, 240)
@@ -30,6 +30,21 @@ font = pygame.font.SysFont("arial", 28)
 small_font = pygame.font.SysFont("arial", 22)
 
 
+# Загрузка графики карты
+ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "tiles")
+
+floor_background = pygame.image.load(
+    os.path.join(ASSET_DIR, "floor_background.png")
+).convert()
+floor_background = pygame.transform.scale(floor_background, (WIDTH, HEIGHT))
+
+wall_tiles = [
+    pygame.image.load(os.path.join(ASSET_DIR, filename)).convert()
+    for filename in ("wall.png", "wall_moss.png", "wall_cracked.png")
+]
+wall_tiles = [pygame.transform.scale(tile, (TILE_SIZE, TILE_SIZE)) for tile in wall_tiles]
+
+
 # Состояния игры
 MENU = "menu"
 PLAYING = "playing"
@@ -38,7 +53,6 @@ WON = "won"
 GAME_OVER = "game_over"
 
 game_state = MENU
-
 
 # Текущий уровень
 level_number = 1
@@ -85,6 +99,25 @@ def next_level():
         load_level()
     else:
         game_state = WON
+
+
+# Отрисовка пола и текстурированных стен
+def draw_dungeon_map():
+    screen.blit(floor_background, (0, 0))
+
+    for wall in walls:
+        tile_x = wall.x // TILE_SIZE
+        tile_y = wall.y // TILE_SIZE
+        variation = (tile_x * 7 + tile_y * 11) % 17
+
+        if variation == 0:
+            tile = wall_tiles[1]  # стена со мхом
+        elif variation == 8:
+            tile = wall_tiles[2]  # стена с трещиной
+        else:
+            tile = wall_tiles[0]  # обычная стена
+
+        screen.blit(tile, wall.topleft)
 
 
 # Главный игровой цикл
@@ -174,13 +207,13 @@ while running:
 
     elif game_state in (PLAYING, PAUSED, WON, GAME_OVER):
 
-        # Стены
-        for wall in walls:
-            pygame.draw.rect(screen, GRAY, wall)
+        # Карта: текстурированный пол и каменные стены
+        draw_dungeon_map()
 
         # Выход
         if exit_rect:
-            pygame.draw.rect(screen, GREEN, exit_rect)
+            pygame.draw.rect(screen, GREEN, exit_rect, border_radius=5)
+            pygame.draw.rect(screen, GOLD, exit_rect, 2, border_radius=5)
 
         # Игрок
         player.draw(screen)
